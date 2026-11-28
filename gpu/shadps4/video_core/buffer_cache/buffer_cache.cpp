@@ -698,7 +698,10 @@ bool BufferCache::DecideWriteStep(VAddr device_addr, u64 size, bool assume_locks
         }
     }
     const VAddr page = Common::AlignDown(device_addr, TRACKER_BYTES_PER_PAGE);
-    constexpr u64 Margin = 16;
+    static const u64 Margin = [] {
+        const char* env = std::getenv("BB_WRITE_STEP_MARGIN");
+        return env ? std::strtoull(env, nullptr, 10) : 16ull;
+    }();
     const VAddr near_begin = std::max(page, device_addr - std::min(device_addr - page, Margin));
     const VAddr near_end =
         std::min(page + TRACKER_BYTES_PER_PAGE, device_addr + std::max<u64>(size, 8) + Margin);

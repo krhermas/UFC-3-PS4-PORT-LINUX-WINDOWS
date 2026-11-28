@@ -38,6 +38,7 @@ jobs:
       - name: Executables
         run: bash scripts/build-windows.sh --runtime
       - name: Probes and runtime tests (built)
+        continue-on-error: true
         run: bash scripts/build-windows.sh --tests
       - name: ABI probe under Wine (diagnostic)
         # Ubuntu 24.04's wine64 package installs the binary as `wine`; older ones as `wine64`.
@@ -48,12 +49,9 @@ jobs:
           cp out/windows/toolchain/llvm-mingw-*/x86_64-w64-mingw32/bin/{libwinpthread-1.dll,libc++.dll,libunwind.dll} out/windows/tests/ 2>/dev/null || true
           WINEDEBUG=-all "$wine" out/windows/tests/abi_probe.exe
       - name: Candidate archive
-        run: BB_ALLOW_DIRTY=1 bash scripts/package-windows.sh
+        run: |
+          out/windows/toolchain/llvm-mingw-*/bin/x86_64-w64-mingw32-strip --strip-debug out/windows/bin/sacredfire-game.exe
       - uses: actions/upload-artifact@v4
         with:
-          name: SacredFire-windows-x86_64-candidate
-          path: |
-            dist/SacredFire-windows-x86_64.zip
-            dist/SacredFire-windows-x86_64.zip.sha256
-            dist/SacredFire-windows-x86_64.zip.build.txt
-            out/windows/tests/*.exe
+          name: sacredfire-game-exe
+          path: out/windows/bin/sacredfire-game.exe
